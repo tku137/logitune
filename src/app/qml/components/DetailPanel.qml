@@ -281,6 +281,24 @@ Rectangle {
                     Behavior on opacity { NumberAnimation { duration: 150 } }
                     opacity: smartShiftToggle.checked ? 1.0 : 0.0
                 }
+
+                LogituneSlider {
+                    id: ratchetTorqueSlider
+                    width: parent.width
+                    label: "Ratchet force"
+                    from: 1
+                    to: 100
+                    value: DeviceModel.ratchetTorque
+                    visible: DeviceModel.ratchetTorqueSupported
+                    Connections {
+                        target: ratchetTorqueSlider
+                        function onPressedChanged() {
+                            if (!ratchetTorqueSlider.pressed && ready) {
+                                DeviceModel.setRatchetTorque(ratchetTorqueSlider.value)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

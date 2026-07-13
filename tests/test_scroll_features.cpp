@@ -67,6 +67,46 @@ TEST(SmartShift, BuildSetThresholdOnly)
     EXPECT_EQ(params[1], 80);
 }
 
+TEST(SmartShift, ParseEnhancedRatchetTorque)
+{
+    Report r;
+    r.params[0] = 2;
+    r.params[1] = 50;
+    r.params[2] = 75;
+    auto cfg = SmartShift::parseEnhancedConfig(r);
+    EXPECT_TRUE(cfg.isRatchet());
+    EXPECT_EQ(cfg.autoDisengage, 50);
+    EXPECT_EQ(cfg.ratchetTorque, 75);
+    EXPECT_EQ(cfg.defaultAutoDisengage, 0);
+}
+
+TEST(SmartShift, DetectEnhancedRatchetTorqueCapability)
+{
+    Report r;
+    r.params[0] = SmartShift::kRatchetTorqueSupportMask;
+    EXPECT_TRUE(SmartShift::supportsRatchetTorque(r));
+    r.params[0] = 0;
+    EXPECT_FALSE(SmartShift::supportsRatchetTorque(r));
+}
+
+TEST(SmartShift, BuildEnhancedSetPreservesTorqueByDefault)
+{
+    auto params = SmartShift::buildSetEnhancedConfig(2, 50, 0);
+    ASSERT_EQ(params.size(), 3u);
+    EXPECT_EQ(params[0], 2);
+    EXPECT_EQ(params[1], 50);
+    EXPECT_EQ(params[2], 0);
+}
+
+TEST(SmartShift, BuildEnhancedSetRatchetTorque)
+{
+    auto params = SmartShift::buildSetEnhancedConfig(2, 0, 80);
+    ASSERT_EQ(params.size(), 3u);
+    EXPECT_EQ(params[0], 2);
+    EXPECT_EQ(params[1], 0);
+    EXPECT_EQ(params[2], 80);
+}
+
 TEST(SmartShift, ConstantValues)
 {
     EXPECT_EQ(SmartShift::kFnGetStatus, 0x00);

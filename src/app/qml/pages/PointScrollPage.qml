@@ -187,6 +187,8 @@ Item {
                         s.push("Smooth scrolling: " + (DeviceModel.scrollHiRes ? "On" : "Off"));
                     if (DeviceModel.smartShiftSupported)
                         s.push("SmartShift: " + (DeviceModel.smartShiftEnabled ? "On" : "Off"));
+                    if (DeviceModel.ratchetTorqueSupported)
+                        s.push("Ratchet force: " + DeviceModel.ratchetTorque + "%");
                     return s;
                 }
 

@@ -102,6 +102,11 @@ void PhysicalDevice::connectSessionSignals(DeviceSession *session)
         emit smartShiftChanged(enabled, threshold);
         emit stateChanged();
     });
+    connect(session, &DeviceSession::ratchetTorqueChanged, this,
+            [this]() {
+        emit ratchetTorqueChanged();
+        emit stateChanged();
+    });
     connect(session, &DeviceSession::scrollConfigChanged, this,
             [this]() {
         emit scrollConfigChanged();
@@ -189,6 +194,16 @@ bool PhysicalDevice::smartShiftEnabled() const
 int PhysicalDevice::smartShiftThreshold() const
 {
     return m_primary ? m_primary->smartShiftThreshold() : 0;
+}
+
+bool PhysicalDevice::ratchetTorqueSupported() const
+{
+    return m_primary && m_primary->ratchetTorqueSupported();
+}
+
+int PhysicalDevice::ratchetTorque() const
+{
+    return m_primary ? m_primary->ratchetTorque() : 50;
 }
 
 bool PhysicalDevice::scrollHiRes() const

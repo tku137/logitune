@@ -41,6 +41,8 @@ class DeviceModel : public QAbstractListModel {
     Q_PROPERTY(int dpiStep READ dpiStep NOTIFY selectedChanged)
     Q_PROPERTY(bool smartShiftEnabled READ smartShiftEnabled NOTIFY smartShiftEnabledChanged)
     Q_PROPERTY(int smartShiftThreshold READ smartShiftThreshold NOTIFY smartShiftThresholdChanged)
+    Q_PROPERTY(bool ratchetTorqueSupported READ ratchetTorqueSupported NOTIFY selectedChanged)
+    Q_PROPERTY(int ratchetTorque READ ratchetTorque NOTIFY ratchetTorqueChanged)
     Q_PROPERTY(bool scrollHiRes READ scrollHiRes NOTIFY scrollConfigChanged)
     Q_PROPERTY(bool scrollInvert READ scrollInvert NOTIFY scrollConfigChanged)
     Q_PROPERTY(QString activeProfileName READ activeProfileName NOTIFY activeProfileNameChanged)
@@ -119,6 +121,8 @@ public:
     int dpiStep() const;
     bool smartShiftEnabled() const;
     int smartShiftThreshold() const;
+    bool ratchetTorqueSupported() const;
+    int ratchetTorque() const;
     QString activeProfileName() const;
     QString activeWmClass() const;
 
@@ -142,6 +146,7 @@ public:
 
     Q_INVOKABLE void setDPI(int value);
     Q_INVOKABLE void setSmartShift(bool enabled, int threshold);
+    Q_INVOKABLE void setRatchetTorque(int torque);
     Q_INVOKABLE void setScrollConfig(bool hiRes, bool invert);
     Q_INVOKABLE void setThumbWheelMode(const QString &mode);
     Q_INVOKABLE void resetAllProfiles();
@@ -190,6 +195,7 @@ signals:
     void currentDPIChanged();
     void smartShiftEnabledChanged();
     void smartShiftThresholdChanged();
+    void ratchetTorqueChanged();
     void scrollConfigChanged();
     void thumbWheelModeChanged();
     void settingsReloaded();
@@ -202,6 +208,7 @@ signals:
                             const QString &payload);
     void dpiChangeRequested(int value);
     void smartShiftChangeRequested(bool enabled, int threshold);
+    void ratchetTorqueChangeRequested(int torque);
     void scrollConfigChangeRequested(bool hiRes, bool invert);
     void thumbWheelModeChangeRequested(const QString &mode);
     void thumbWheelInvertChangeRequested(bool invert);

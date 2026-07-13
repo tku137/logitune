@@ -53,6 +53,8 @@ public:
     int dpiStep() const;
     bool smartShiftEnabled() const;
     int smartShiftThreshold() const;
+    bool ratchetTorqueSupported() const;
+    int ratchetTorque() const;
     bool scrollHiRes() const;
     bool scrollInvert() const;
     bool scrollRatchet() const;
@@ -75,6 +77,7 @@ public:
     // Setters (write to device via command processor)
     void setDPI(int value);
     void setSmartShift(bool enabled, int threshold);
+    void setRatchetTorque(int torque);
     void setScrollConfig(bool hiRes, bool invert);
     void divertButton(uint16_t controlId, bool divert, bool rawXY = false);
     void setThumbWheelMode(const QString &mode, bool invert = false);
@@ -113,6 +116,7 @@ signals:
     void disconnected();
     void batteryChanged(int level, bool charging);
     void smartShiftChanged(bool enabled, int threshold);
+    void ratchetTorqueChanged();
     void currentDPIChanged();
     void scrollConfigChanged();
     void thumbWheelModeChanged();
@@ -163,6 +167,8 @@ private:
     int m_dpiStep = 50;
     bool m_smartShiftEnabled = false;
     int m_smartShiftThreshold = 0;
+    bool m_ratchetTorqueSupported = false;
+    int m_ratchetTorque = 50;
     bool m_scrollHiRes = false;
     bool m_scrollInvert = false;
     bool m_scrollRatchet = true;

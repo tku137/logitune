@@ -74,6 +74,13 @@ TEST_F(DeviceModelTest, SetSmartShiftEmitsRequest) {
     EXPECT_EQ(args.at(1).toInt(), 64);
 }
 
+TEST_F(DeviceModelTest, SetRatchetTorqueEmitsRequest) {
+    QSignalSpy spy(&model, &DeviceModel::ratchetTorqueChangeRequested);
+    model.setRatchetTorque(75);
+    ASSERT_EQ(spy.count(), 1);
+    EXPECT_EQ(spy.takeFirst().at(0).toInt(), 75);
+}
+
 TEST_F(DeviceModelTest, SetScrollConfigEmitsRequest) {
     QSignalSpy spy(&model, &DeviceModel::scrollConfigChangeRequested);
     model.setScrollConfig(true, false);
@@ -338,6 +345,12 @@ TEST_F(DeviceModelWithDeviceTest, SmartShiftHardwareChangeEmitsProperty) {
 
     EXPECT_EQ(enabledSpy.count(), 1);
     EXPECT_EQ(thresholdSpy.count(), 1);
+}
+
+TEST_F(DeviceModelWithDeviceTest, RatchetTorqueHardwareChangeEmitsProperty) {
+    QSignalSpy spy(&model, &DeviceModel::ratchetTorqueChanged);
+    emit m_pd->ratchetTorqueChanged();
+    EXPECT_EQ(spy.count(), 1);
 }
 
 TEST_F(DeviceModelWithDeviceTest, ScrollConfigHardwareChangeEmitsOnce) {

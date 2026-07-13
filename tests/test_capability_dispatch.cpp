@@ -135,6 +135,7 @@ TEST(SmartShiftCapability, PrefersV1OverEnhanced) {
     EXPECT_EQ(v->feature, FeatureId::SmartShift);
     EXPECT_EQ(v->getFn, 0x00);  // V1 kFnGetStatus
     EXPECT_EQ(v->setFn, 0x01);  // V1 kFnSetStatus
+    EXPECT_FALSE(v->enhanced);
 }
 
 TEST(SmartShiftCapability, FallsBackToEnhanced) {
@@ -147,12 +148,22 @@ TEST(SmartShiftCapability, FallsBackToEnhanced) {
     EXPECT_EQ(v->feature, FeatureId::SmartShiftEnhanced);
     EXPECT_EQ(v->getFn, 0x01);  // Enhanced fn1 for get
     EXPECT_EQ(v->setFn, 0x02);  // Enhanced fn2 for set
+    EXPECT_TRUE(v->enhanced);
 }
 
 TEST(SmartShiftCapability, BuildSetParams) {
     auto v = kSmartShiftVariants[0];
-    auto params = v.buildSet(2, 64);  // ratchet mode, threshold 64
+    auto params = v.buildSet(2, 64, 0);  // ratchet mode, threshold 64
     ASSERT_GE(params.size(), 2u);
     EXPECT_EQ(params[0], 2);
     EXPECT_EQ(params[1], 64);
+}
+
+TEST(SmartShiftCapability, EnhancedBuildSetIncludesTorque) {
+    auto v = kSmartShiftVariants[1];
+    auto params = v.buildSet(2, 0, 75);
+    ASSERT_EQ(params.size(), 3u);
+    EXPECT_EQ(params[0], 2);
+    EXPECT_EQ(params[1], 0);
+    EXPECT_EQ(params[2], 75);
 }

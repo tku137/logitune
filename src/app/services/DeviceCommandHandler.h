@@ -19,6 +19,7 @@ public:
 public slots:
     void requestDpi(int value);
     void requestSmartShift(bool enabled, int threshold);
+    void requestRatchetTorque(int torque);
     void requestScrollConfig(bool hiRes, bool invert);
     void requestThumbWheelMode(const QString &mode);
     void requestThumbWheelInvert(bool invert);

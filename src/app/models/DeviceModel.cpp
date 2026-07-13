@@ -181,6 +181,12 @@ void DeviceModel::addPhysicalDevice(PhysicalDevice *device)
         emit smartShiftEnabledChanged();
         emit smartShiftThresholdChanged();
     });
+    connect(device, &PhysicalDevice::ratchetTorqueChanged, this,
+            [this, device]() {
+        if (device != selectedDevice())
+            return;
+        emit ratchetTorqueChanged();
+    });
     connect(device, &PhysicalDevice::scrollConfigChanged, this,
             [this, device]() {
         if (device != selectedDevice())
@@ -491,6 +497,18 @@ int DeviceModel::smartShiftThreshold() const
     return s ? s->smartShiftThreshold() : 128;
 }
 
+bool DeviceModel::ratchetTorqueSupported() const
+{
+    auto *s = selectedDevice();
+    return s && s->ratchetTorqueSupported();
+}
+
+int DeviceModel::ratchetTorque() const
+{
+    auto *s = selectedDevice();
+    return s ? s->ratchetTorque() : 50;
+}
+
 QString DeviceModel::activeProfileName() const
 {
     return m_activeProfileName;
@@ -734,6 +752,11 @@ void DeviceModel::setDPI(int value)
 void DeviceModel::setSmartShift(bool enabled, int threshold)
 {
     emit smartShiftChangeRequested(enabled, threshold);
+}
+
+void DeviceModel::setRatchetTorque(int torque)
+{
+    emit ratchetTorqueChangeRequested(torque);
 }
 
 bool DeviceModel::scrollHiRes() const

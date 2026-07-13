@@ -222,6 +222,8 @@ void AppRoot::wireSignals()
                 },
                 [&]{ m_deviceCommandHandler.requestSmartShift(enabled, threshold); });
         });
+    connect(&m_deviceModel, &DeviceModel::ratchetTorqueChangeRequested,
+            &m_deviceCommandHandler, &DeviceCommandHandler::requestRatchetTorque);
     connect(&m_deviceModel, &DeviceModel::scrollConfigChangeRequested, this,
         [this](bool hiRes, bool invert) {
             m_profileOrchestrator.applyDisplayedChange(

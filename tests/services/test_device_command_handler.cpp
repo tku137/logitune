@@ -33,6 +33,13 @@ TEST_F(DeviceCommandHandlerFixture, RequestSmartShiftEmitsUserChanged) {
     EXPECT_EQ(spy.count(), 1);
 }
 
+TEST_F(DeviceCommandHandlerFixture, RequestRatchetTorqueDoesNotPersistProfile) {
+    attachMockSession();
+    QSignalSpy spy(m_commands.get(), &DeviceCommandHandler::userChangedSomething);
+    m_commands->requestRatchetTorque(75);
+    EXPECT_EQ(spy.count(), 0);
+}
+
 TEST_F(DeviceCommandHandlerFixture, RequestScrollConfigEmitsUserChanged) {
     // Same story as SmartShift — setScrollConfig needs the HiResWheel feature
     // which requires enumeration. Verify the service plumbing only.

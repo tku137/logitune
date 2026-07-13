@@ -12,8 +12,10 @@ struct SmartShiftVariant {
     FeatureId feature;
     uint8_t   getFn;
     uint8_t   setFn;
+    bool      enhanced;
     logitune::hidpp::features::SmartShiftConfig (*parseGet)(const logitune::hidpp::Report&);
-    std::vector<uint8_t> (*buildSet)(uint8_t mode, uint8_t autoDisengage);
+    std::vector<uint8_t> (*buildSet)(uint8_t mode, uint8_t autoDisengage,
+                                     uint8_t ratchetTorque);
 };
 
 // Known SmartShift variants in preference order.

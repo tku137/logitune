@@ -279,6 +279,20 @@ void DeviceSession::enumerateAndSetup()
                                 ? "(diversion supported)" : "(enumeration only)");
     }
 
+    m_ratchetTorqueSupported = false;
+    if (m_smartShiftDispatch && m_smartShiftDispatch->enhanced) {
+        auto capabilities = m_features->call(
+            m_transport.get(), m_deviceIndex,
+            m_smartShiftDispatch->feature,
+            hidpp::features::SmartShift::kEnhancedFnGetCapabilities);
+        if (capabilities.has_value()) {
+            m_ratchetTorqueSupported =
+                hidpp::features::SmartShift::supportsRatchetTorque(*capabilities);
+            qCDebug(lcDevice) << "SmartShift Enhanced ratchet torque:"
+                              << (m_ratchetTorqueSupported ? "supported" : "unavailable");
+        }
+    }
+
     // Read battery
     int battLevel = 0;
     bool battCharging = false;
@@ -330,11 +344,14 @@ void DeviceSession::enumerateAndSetup()
             auto cfg = m_smartShiftDispatch->parseGet(*resp);
             m_smartShiftEnabled   = cfg.isRatchet();
             m_smartShiftThreshold = cfg.autoDisengage;
+            if (m_ratchetTorqueSupported && cfg.ratchetTorque > 0)
+                m_ratchetTorque = qBound(1, static_cast<int>(cfg.ratchetTorque), 100);
             qCDebug(lcDevice) << "SmartShift: feature="
                               << Qt::hex << static_cast<uint16_t>(m_smartShiftDispatch->feature)
                               << Qt::dec << "mode=" << cfg.mode
                               << (m_smartShiftEnabled ? "(ratchet)" : "(freespin)")
-                              << "autoDisengage=" << m_smartShiftThreshold;
+                              << "autoDisengage=" << m_smartShiftThreshold
+                              << "ratchetTorque=" << m_ratchetTorque;
         }
     }
 
@@ -538,6 +555,8 @@ void DeviceSession::disconnectCleanup()
     m_devicePid      = 0;
     m_batteryLevel   = 0;
     m_batteryCharging = false;
+    m_ratchetTorqueSupported = false;
+    m_ratchetTorque = 50;
     m_connectionType  = QString();
     m_lastResponseTime = 0;
 
@@ -635,12 +654,21 @@ void DeviceSession::handleNotification(const hidpp::Report &report)
         if (idx.has_value() && report.featureIndex == *idx) {
             auto cfg = m_smartShiftDispatch->parseGet(report);
             bool newEnabled = cfg.isRatchet();
-            if (m_smartShiftEnabled != newEnabled) {
+            const int newThreshold = cfg.autoDisengage;
+            const int newTorque = (m_ratchetTorqueSupported && cfg.ratchetTorque > 0)
+                ? qBound(1, static_cast<int>(cfg.ratchetTorque), 100)
+                : m_ratchetTorque;
+            if (m_smartShiftEnabled != newEnabled ||
+                m_smartShiftThreshold != newThreshold) {
                 m_smartShiftEnabled   = newEnabled;
-                m_smartShiftThreshold = cfg.autoDisengage;
+                m_smartShiftThreshold = newThreshold;
                 qCDebug(lcDevice) << "SmartShift toggled:"
                                   << (newEnabled ? "ratchet" : "freespin");
                 emit smartShiftChanged(m_smartShiftEnabled, m_smartShiftThreshold);
+            }
+            if (m_ratchetTorque != newTorque) {
+                m_ratchetTorque = newTorque;
+                emit ratchetTorqueChanged();
             }
             return;
         }
@@ -721,6 +749,8 @@ int DeviceSession::maxDPI() const { return m_maxDPI; }
 int DeviceSession::dpiStep() const { return m_dpiStep; }
 bool DeviceSession::smartShiftEnabled() const { return m_smartShiftEnabled; }
 int DeviceSession::smartShiftThreshold() const { return m_smartShiftThreshold; }
+bool DeviceSession::ratchetTorqueSupported() const { return m_ratchetTorqueSupported; }
+int DeviceSession::ratchetTorque() const { return m_ratchetTorque; }
 
 bool DeviceSession::scrollHiRes() const { return m_scrollHiRes; }
 bool DeviceSession::scrollInvert() const { return m_scrollInvert; }
@@ -784,13 +814,36 @@ void DeviceSession::setSmartShift(bool enabled, int threshold)
     uint8_t mode = enabled ? 2 : 1;
     uint8_t ad   = static_cast<uint8_t>(threshold);
 
-    auto params = m_smartShiftDispatch->buildSet(mode, ad);
+    auto params = m_smartShiftDispatch->buildSet(mode, ad, 0);
     m_commandProcessor->enqueue(m_smartShiftDispatch->feature,
                             m_smartShiftDispatch->setFn,
                             std::span<const uint8_t>(params));
     qCDebug(lcDevice) << "SmartShift set: feature="
                       << Qt::hex << static_cast<uint16_t>(m_smartShiftDispatch->feature)
                       << Qt::dec << "mode=" << mode << "autoDisengage=" << ad;
+}
+
+void DeviceSession::setRatchetTorque(int torque)
+{
+    if (!m_connected || !m_features || !m_commandProcessor ||
+        !m_smartShiftDispatch || !m_ratchetTorqueSupported)
+        return;
+
+    torque = qBound(1, torque, 100);
+    if (m_ratchetTorque != torque) {
+        m_ratchetTorque = torque;
+        emit ratchetTorqueChanged();
+    }
+
+    // MX Master 4 requires the current ratchet mode in byte 0 for a torque
+    // update to take effect. Zero in byte 1 preserves the SmartShift threshold.
+    const uint8_t mode = m_smartShiftEnabled ? 2 : 1;
+    auto params = m_smartShiftDispatch->buildSet(
+        mode, 0, static_cast<uint8_t>(torque));
+    m_commandProcessor->enqueue(m_smartShiftDispatch->feature,
+                                m_smartShiftDispatch->setFn,
+                                std::span<const uint8_t>(params));
+    qCDebug(lcDevice) << "Ratchet torque set:" << torque << "mode=" << mode;
 }
 
 void DeviceSession::setScrollConfig(bool hiRes, bool invert)

@@ -58,6 +58,8 @@ public:
     int dpiStep() const;
     bool smartShiftEnabled() const;
     int smartShiftThreshold() const;
+    bool ratchetTorqueSupported() const;
+    int ratchetTorque() const;
     bool scrollHiRes() const;
     bool scrollInvert() const;
     bool scrollRatchet() const;
@@ -93,6 +95,7 @@ signals:
     // waiting on the catch-all stateChanged. DeviceModel subscribes to
     // these to drive targeted dataChanged roles.
     void smartShiftChanged(bool enabled, int threshold);
+    void ratchetTorqueChanged();
     void scrollConfigChanged();
     void thumbWheelModeChanged();
     void currentDPIChanged();

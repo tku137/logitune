@@ -25,6 +25,13 @@ void DeviceCommandHandler::requestSmartShift(bool enabled, int threshold)
     emit userChangedSomething();
 }
 
+void DeviceCommandHandler::requestRatchetTorque(int torque)
+{
+    auto *session = m_selection ? m_selection->activeSession() : nullptr;
+    if (!session) return;
+    session->setRatchetTorque(torque);
+}
+
 void DeviceCommandHandler::requestScrollConfig(bool hiRes, bool invert)
 {
     auto *session = m_selection ? m_selection->activeSession() : nullptr;
